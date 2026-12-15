@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食品股 AI 價值投資戰情室｜1216 統一企業 深度體檢與互動決策平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .prompt-box { font-family: 'Noto Sans TC', monospace; line-height: 1.65; }
+    .badge-pass { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-warn { background-color: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .badge-risk { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- 頂部自動更新狀態列（公開資料同步狀態） -->
+  <div class="bg-slate-950 text-slate-300 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-bold text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="sync-status-text">公開資料自動排程：每日 15:00 (UTC+8) 同步 TWSE / FinMind / MOPS</span>
+        </span>
+        <span class="text-slate-500">|</span>
+        <span>資料更新時間：<strong class="text-white tabular-nums" id="last-updated-time">載入中...</strong></span>
+        <span class="text-slate-500 hidden sm:inline">|</span>
+        <span class="hidden sm:inline text-slate-400" id="data-source-badge">資料來源：TWSE 證交所 / FinMind 公開財報 API</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="refresh-live-btn" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-bold flex items-center gap-1 transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          <span>重新讀取最新公開數據</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部品牌與標的主標題區 -->
+  <header class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white border-b border-emerald-800/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">食品股精選代表標的</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">AI 財報分析 12 道指令全套實戰</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30" id="report-period-badge">資料基準：2026 Q3 財報 & 11 月營收</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight flex flex-wrap items-center gap-3">
+            <span id="stock-title">統一企業 (1216.TW)</span>
+            <span class="text-base sm:text-lg font-medium text-emerald-300">食品股龍頭 × 泛亞洲零售冷鏈帝國</span>
+          </h1>
+          <p class="text-slate-300 text-sm mt-1.5 max-w-3xl">
+            依循《具體做法》四步驟與 ①～⑫ 號標準化指令打造之個股專屬知識庫與互動決策系統，串接公開行情與財報資料，嚴格區分「公開揭露實數」與「模型推估假設」。
+          </p>
+        </div>
+
+        <!-- 右側即時戰情速覽卡 -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 grid grid-cols-3 gap-4 min-w-[310px]">
+          <div>
+            <div class="text-xs text-slate-300" id="price-date-label">收盤市價 (2026/12)</div>
+            <div class="text-2xl font-black text-white tabular-nums mt-0.5" id="header-price">78.40</div>
+            <div class="text-[11px] text-emerald-300 font-bold" id="header-pe">本益比 18.58 倍</div>
+          </div>
+          <div class="border-l border-white/15 pl-4">
+            <div class="text-xs text-slate-300">近四季 EPS</div>
+            <div class="text-2xl font-black text-amber-300 tabular-nums mt-0.5" id="header-eps">4.22 元</div>
+            <div class="text-[11px] text-slate-300" id="header-div">現金股利 3.00 元</div>
+          </div>
+          <div class="border-l border-white/15 pl-4">
+            <div class="text-xs text-slate-300">AI 綜合體質</div>
+            <div class="text-xl font-black text-emerald-400 mt-1" id="header-status">穩健偏便宜</div>
+            <div class="text-[11px] text-slate-300" id="header-yield">殖利率 3.83%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 置頂快速章節導覽列 -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar text-sm font-bold">
+        <a href="#sec-executive" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 whitespace-nowrap transition shadow-sm">★ 一目了然｜核心結論與圖表</a>
+        <a href="#sec-methodology" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 whitespace-nowrap transition">步驟一～四｜AI 投資方法論</a>
+        <a href="#sec-summary" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">指令⑪｜公司與法說摘要</a>
+        <a href="#sec-health" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">指令①～④｜三表體檢與六指標</a>
+        <a href="#sec-moat" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">指令⑤⑥｜護城河與食品同業對照</a>
+        <a href="#sec-valuation" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">指令⑦⑧｜估值區間與營收-20%壓測</a>
+        <a href="#sec-redteam" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">步驟三｜四維思考壓力測試</a>
+        <a href="#sec-action" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">指令⑨⑩⑫｜進出場SOP與新聞對照</a>
+        <a href="#sec-interrogate" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">步驟四｜AI 質詢與 Skill</a>
+        <a href="#sec-prompts" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap transition ml-auto">複製 ①～⑫ 提示詞庫</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- ★ 置頂核心區塊：一目了然｜結論統整與圖表總覽 -->
+    <section id="sec-executive" class="bg-white rounded-3xl border-2 border-emerald-500/40 p-6 sm:p-8 card-shadow space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">EXECUTIVE SUMMARY｜30 秒看懂核心結論</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">統一企業 (1216) 一目了然結論與圖表戰情板</h2>
+        </div>
+        <div class="px-4 py-2.5 rounded-2xl bg-emerald-950 text-white text-sm font-bold flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="exec-top-verdict">綜合結論：體質穩健、現價偏便宜，可啟動第 1 批 1/3 建倉</span>
+        </div>
+      </div>
+
+      <!-- 四大核心問題直接給答案（超大字體卡片） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="text-xs font-black text-emerald-700">1. 公司會不會賺錢？（體質）</div>
+          <div class="text-2xl font-black text-emerald-950 mt-1">穩定・現金牛</div>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+            近四季 EPS <strong>4.22 元</strong>、毛利率 <strong>32.63%</strong>、ROE <strong>14.85%</strong>，營業現金流長年大額為正，本業獲利占比逾 82%。
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200">
+          <div class="text-xs font-black text-sky-700">2. 現在股價貴不貴？（估值）</div>
+          <div class="text-2xl font-black text-sky-950 mt-1" id="exec-val-verdict">偏便宜（低於下緣）</div>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed" id="exec-val-desc">
+            市價 <strong>78.40 元</strong>（本益比 <strong>18.58 倍</strong>），低於近五年本益比下緣 <strong>80.18 元</strong>（19x），殖利率 <strong>3.83%</strong>（配息 3 元）。
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-xs font-black text-amber-700">3. 現在應該怎麼做？（動作）</div>
+          <div class="text-2xl font-black text-amber-950 mt-1" id="exec-action-verdict">進場第 1 批 (1/3)</div>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+            <strong>78 元</strong>買第 1 批 → <strong>73 元</strong>加碼第 2 批 → <strong>68 元</strong>末批；漲至 <strong>90.7 元</strong>分批停利，跌破 <strong>66 元</strong>停損。
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200">
+          <div class="text-xs font-black text-rose-700">4. 最大風險與要注意什麼？</div>
+          <div class="text-2xl font-black text-rose-950 mt-1">租金僵固・原料匯率</div>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+            門市固定租金與人事費用高（若營收暴跌 20% 營益會轉虧），並須留意原物料上漲、台幣貶值與中國消費復甦力道。
+          </p>
+        </div>
+      </div>
+
+      <!-- 四張視覺化結論圖表（長條圖、圓餅圖、水平區間圖） -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+        <!-- 圖 1：估值區間長條對比圖 -->
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-black text-slate-900">圖 1｜現在股價 vs. 合理價區間（長條圖）</h3>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">一眼看高低估</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">現價低於「五年低檔 19x PE (80.18元)」與「FCF 8% 估值 (84.5元)」，處於安全邊際買區</p>
+          <div class="h-64">
+            <canvas id="execValuationBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 圖 2：營收來源圓餅圖 -->
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-black text-slate-900">圖 2｜統一靠什麼賺錢？事業體營收占比（圓餅圖）</h3>
+            <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">通路＋食品雙引擎</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">便利商店與流通占近一半，搭配台灣食品與統一中控，終端客戶極度分散</p>
+          <div class="h-64">
+            <canvas id="execRevenuePieChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 圖 3：食品同業獲利能力長條圖 -->
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-black text-slate-900">圖 3｜食品四雄毛利率與 ROE 比較（分組長條圖）</h3>
+            <span class="text-xs font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">毛利率 32.63% 居冠</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">統一憑藉品牌與 7-ELEVEN 通路優勢，毛利率大幅領先卜蜂、大成與聯華食</p>
+          <div class="h-64">
+            <canvas id="execPeerBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 圖 4：六大體質指標雷達/長條與近期新聞情緒圓餅圖 -->
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-black text-slate-900">圖 4｜近一月新聞情緒統計 & 營收 −20% 壓測變化</h3>
+            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">基本面熱、股價冷</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">新聞正面占 67% 且 11 月營收創高，但資金集中 AI 股使股價仍停在低檔區</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 h-64 items-center">
+            <div class="h-56">
+              <canvas id="execNewsPieChart"></canvas>
+            </div>
+            <div class="h-56">
+              <canvas id="execStressBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 一句話總結白話文 -->
+      <div class="p-5 rounded-2xl bg-slate-900 text-white text-sm sm:text-base leading-relaxed">
+        <strong class="text-emerald-400">★ 一句話白話總結：</strong>
+        統一 (1216) 就像「全台灣人每天吃喝與走進超商的收租股」，<strong>獲利與現金流非常穩健</strong>；目前 <strong>78.4 元（本益比 18.58 倍）</strong>已低於過去五年平均下緣，屬於<strong>「基本面創高但股價被冷落」的偏便宜區間</strong>，適合分 3 批（78 / 73 / 68 元）慢慢建倉、領 3 元股息並等待估值修復，只要不跌破 66 元停損線或毛利率連兩季跌破 30.5% 即可安心續抱。
+      </div>
+    </section>
+
+
+    <!-- 區塊 0：步驟一至步驟四 AI 投資工作流引擎 -->
+    <section id="sec-methodology" class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-black tracking-wider uppercase text-emerald-600">AI Investment Workflow & Guardrails</span>
+          <h2 class="text-xl font-black text-slate-900 mt-0.5">步驟一至四：把「統一會不會漲？」拆解為可驗證的 AI 決策系統</h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200">一戒：問明牌</span>
+          <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200">二戒：不查證</span>
+          <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200">三戒：讓 AI 決定</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black px-2 py-0.5 rounded bg-emerald-600 text-white">步驟一｜問對問題</span>
+            <span class="text-xs text-slate-400 font-bold">目標 / 限制 / 障礙</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800 mb-1.5">改寫「1216 會漲嗎？」</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <strong>目標：</strong>判斷統一獲利體質。<br/><strong>限制：</strong>只用近三年公開財報。<br/><strong>障礙：</strong>分不清食品本業與統一超/中控業外貢獻。<br/><strong>角色：</strong>台股食品與通路產業分析師。<br/>
+            <strong>範圍：</strong>僅限 2023～2026Q3 公開財報與法說會。<br/>
+            <strong>結論分類：</strong>穩定／警戒／惡化；並請標註「哪些數字你不確定」。
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black px-2 py-0.5 rounded bg-sky-600 text-white">步驟二｜AI 專業分身</span>
+            <span class="text-xs text-slate-400 font-bold">MOPS 知識庫封閉回答</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800 mb-1.5">統一企業財報知識庫</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            彙整公開資訊觀測站年報、2025 全年與 2026 前三季合併財報、11 月營收公告與法說簡報結構圖；AI 為每章產出摘要與關鍵字，並用視覺語言模型把營收結構圖、趨勢圖轉成文字。後續一律鎖定「只根據我提供的資料回答」，杜絕模型幻覺與過時數據。
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black px-2 py-0.5 rounded bg-amber-600 text-white">步驟三｜四維思考壓測</span>
+            <span class="text-xs text-slate-400 font-bold">批判/創意/溝通/互動</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800 mb-1.5">審查「現價該買嗎？」</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            透過四種思考角色交叉詰問戰情表，明確區分「致命風險（如原物料與匯率急貶侵蝕毛利、中國內需疲軟）」與「過度擔心（單季季節性費用波動）」。
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black px-2 py-0.5 rounded bg-purple-600 text-white">步驟四｜資深投資人質詢</span>
+            <span class="text-xs text-slate-400 font-bold">SOP 紀律 · 質詢 · Skill 化</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800 mb-1.5">三道進場門＋1/3 分批法</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            將投資標準寫成可重複執行的檢核表，執行每週巡檢（指令⑨）與每季財報體檢（指令⑩），觸發停損紅線絕不凹單。另讓 AI 扮演資深投資人質詢，並把投資方法寫成 Skill。
+          </p>
+        </div>
+      </div>
+
+      <!-- 檢查 AI 答案的三句話提示條 -->
+      <div class="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+        <div class="font-bold flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>查證 AI 答案的三句話檢核：</span>
+        </div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-amber-900">
+          <span>1.「這個數字出自哪一份財報第幾頁？」</span>
+          <span>2.「哪些是你推算或假設的？」</span>
+          <span>3.「如果反向情境發生，結論會怎麼改？」</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 1：指令 ⑪ 股票資訊摘要（認識公司） -->
+    <section id="sec-summary" class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-black text-sky-600">指令 ⑪｜股票資訊摘要（認識公司）</span>
+          <h2 class="text-xl font-black text-slate-900 mt-0.5">統一企業 (1216) 一頁式公司與法說會重點摘要</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">資料來源：公開資訊觀測站 2025 年報、2026 Q3 財報及法說簡報、TWSE 營收公告</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-5">
+        <!-- 左欄：營收結構圖表 -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-black text-slate-800 mb-1">合併營收事業體結構（視覺圖表轉文字知識庫）</h3>
+            <p class="text-xs text-slate-500 mb-3">資料來源：統一 2026 法說會合併事業群揭露（各部門占合併營收比重概覽）</p>
+            <div class="h-52 relative">
+              <canvas id="revenueMixChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+            <div>• <strong>便利商店與流通 (統一超 2912 等)：</strong>約占合併營收 48%～50%，貢獻穩定現金流。</div>
+            <div>• <strong>食品及食糧事業 (台灣本業＋統一中控)：</strong>約占 35%～38%，涵蓋速食麵、茶飲、乳品、烘焙與大宗油脂飼料。</div>
+            <div>• <strong>包裝容器與其他 (統一實 9907、神隆等)：</strong>約占 12%～15%。</div>
+            <div class="text-[11px] text-slate-400">來源：2025 年報、2026/11/17 法說簡報；部門占比為區間 [估算]。</div>
+          </div>
+        </div>
+
+        <!-- 中欄：商業模式與前五大客戶特性 -->
+        <div class="space-y-4">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i>
+              主要產品與獲利引擎
+            </h3>
+            <ul class="mt-2.5 text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li><strong>1. 台灣食品製造本業：</strong>乳品（瑞穗）、茶飲（茶裏王、麥香）、速食麵（滿漢大餐、來一客）、烘焙與大宗穀物加工，具高品牌滲透率與定價權。</li>
+              <li><strong>2. 統一中控 (0220.HK)：</strong>聚焦中國大陸飲品（統一綠茶、阿薩姆奶茶）與湯達人等中高價麵品，近年受惠原物料回穩與產品結構優化，獲利貢獻穩健。</li>
+              <li><strong>3. 零售與物流生態系：</strong>透過持股 45.4% 統一超商掌握台灣逾 7,000 家 7-ELEVEN、菲律賓 7-ELEVEN、康是美、家樂福（台灣）及黑貓宅急便冷鏈網絡。</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/70">
+            <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
+              客戶集中度檢核（年報揭露規範）
+            </h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              <strong>單一客戶占比均未達 10%（無單一大客戶依賴風險）：</strong>因合併報表涵蓋 B2C 零售通路（7-ELEVEN、家樂福、康是美）及數十萬家傳統與現代零售終端，終端消費者極度分散，具備高度抗景氣循環能力。
+              <span class="block text-[11px] text-slate-400 mt-1">來源：統一企業 2025 年度合併財報附註「主要客戶資訊」。</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 右欄：近一年重大事件時間軸（支援動態更新最新月營收） -->
+        <div class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5 mb-3">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+            近一年重大營運事件與財報里程碑
+          </h3>
+          <div class="space-y-3 text-xs" id="milestones-list">
+            <div class="pl-3 border-l-2 border-emerald-500">
+              <div class="font-bold text-emerald-700" id="latest-rev-title">2026/12/10｜11 月合併營收創同期新高</div>
+              <p class="text-slate-600 mt-0.5" id="latest-rev-desc">11 月合併營收達 544.46 億元（YoY +6.42%）；累計 2026 前 11 月營收達 6,485.98 億元（YoY +4.5%），食品本業與統一超同步走高。</p>
+            </div>
+            <div class="pl-3 border-l-2 border-sky-500">
+              <div class="font-bold text-sky-700">2026/11/17｜2026 Q3 法說會與前三季財報</div>
+              <p class="text-slate-600 mt-0.5">前三季合併營收 5,370 億元（YoY +4.2%）創同期新高；Q3 單季毛利率 32.63%、營業利益率 5.63%、單季 EPS 1.14 元，近四季合計 EPS 4.22 元。</p>
+            </div>
+            <div class="pl-3 border-l-2 border-amber-500">
+              <div class="font-bold text-amber-700">2026/07/30｜2026 年度除息 3.00 元</div>
+              <p class="text-slate-600 mt-0.5">配發 114 年度現金股利每股 3.00 元，連續多年維持 3 元以上高穩定度配息政策，配息率逾 85%。</p>
+            </div>
+            <div class="pl-3 border-l-2 border-slate-400">
+              <div class="font-bold text-slate-700">2025～2026｜台灣家樂福整合與物流園區擴建</div>
+              <p class="text-slate-600 mt-0.5">持續深化全通路採購綜效與新市、台中港、桃園航空城大型複合式冷鏈物流中心投資，強化長期通路護城河。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 2：指令 ①～④ 財務體質三表檢查與六大硬指標 -->
+    <section id="sec-health" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 指令 ① 獲利體質 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-black text-emerald-700">指令 ①｜獲利體質檢查（會不會賺）</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass">結論：穩定</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">三率穩健擴張，本業為核心獲利來源</h3>
+            <ul class="mt-3 text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li>• <strong>連續營業利益為正：</strong>2023、2024、2025 全年及 2026 前三季營業利益全數為正，2026 前三季合併營業利益更創同期新高。</li>
+              <li>• <strong>毛利率趨勢：</strong>由 2024 年 32.71% 提升至 2025 年約 33.08%，2026 Q2 達 34.0%、Q3 維持 32.63% 高檔區間。</li>
+              <li>• <strong>本業 vs 業外結構：</strong>2026 Q3 營業利益率 5.63%、稅前淨利率 6.86%，營業利益占稅前淨利逾 82%，獲利高度紮實，非靠一次性業外撐場。</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+            依據：公開資訊觀測站 統一 2025 年報與 2026 Q3 合併損益表
+          </div>
+        </div>
+
+        <!-- 指令 ② 現金流健康檢查 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-black text-sky-700">指令 ②｜現金流健康檢查（錢有沒有進來）</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass">結論：健康</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">日進斗金型零售＋食品收現引擎</h3>
+            <ul class="mt-3 text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li>• <strong>營業現金流 (OCF)：</strong>長年穩定為大額正數（如 2026 Q2 單季營業現金流入達 307.50 億元），超商與食品現銷特性使收現極快。</li>
+              <li>• <strong>自由現金流 (FCF)：</strong>即便持續投入物流園區與展店資本支出（2026 Q2 投資現金流 -186.90 億），單季自由現金流仍達 +120.60 億元，無需靠舉債或增資補血。</li>
+              <li>• <strong>壓力測試（OCF 減少 30%）：</strong>若營業現金流縮水 30%，仍足以支應維持性資本支出，僅需適度放緩擴建節奏即可維持正現金流。</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+            依據：公開資訊觀測站 統一 2024～2026 Q2/Q3 現金流量表
+          </div>
+        </div>
+
+        <!-- 指令 ③ 負債檢查 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-black text-amber-700">指令 ③｜負債檢查（債會不會壓死人）</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-warn">結論：警戒</span>
+            </div>
+            <h3 class="text-base font-black text-slate-900">表面負債比偏高，實為超商應付帳款與租賃負債</h3>
+            <ul class="mt-3 text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li>• <strong>負債比結構拆解：</strong>合併負債比約 65%～68%（標註：含統一超/家樂福門市 IFRS 16 租賃負債與供應商應付帳款，屬零售業常態，非高利息借貸）。</li>
+              <li>• <strong>償債與利息保障：</strong>現金流量比率維持約 28%～32%，豐沛營業現金流可輕鬆覆蓋利息與到期公司債。</li>
+              <li>• <strong>銀行緊縮授信壓力點：</strong>若信用緊縮，最先受影響的是「大型物流園區資本支出融資成本上升」，但對日常營運週轉衝擊極低。</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+            依據：統一合併資產負債表與財務比率年表（註明租賃負債特性）
+          </div>
+        </div>
+      </div>
+
+      <!-- 指令 ④ 六指標檢核表 ＋ 獲利趨勢圖 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-black text-emerald-600">指令 ④｜六指標檢核表（體質總檢）</span>
+            <h2 class="text-xl font-black text-slate-900 mt-0.5">統一企業 (1216) 六大硬指標篩子與近三年財務軌跡</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-black badge-pass">總檢結論：健康（5 項達標 / 1 項產業結構特性）</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+          <!-- 左側六指標表格 -->
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-black">檢核指標</th>
+                  <th class="py-2.5 px-3 font-black">統一 (1216) 實績數據</th>
+                  <th class="py-2.5 px-3 font-black">參考門檻</th>
+                  <th class="py-2.5 px-3 font-black">判定與資料標註</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">1. 股東權益報酬率 (ROE)</td>
+                  <td class="py-3 px-3 font-black text-emerald-700 tabular-nums">2024: 15.64%｜2025: 14.85%<br/><span class="text-[11px] font-normal text-slate-500">2026 前三季年化約 15%+</span></td>
+                  <td class="py-3 px-3 text-slate-500">&gt; 12%</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-pass">達標 [公開財報]</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">2. 投入資本報酬率 (ROIC)</td>
+                  <td class="py-3 px-3 font-black text-emerald-700 tabular-nums">約 9.5% ~ 11.2% <span class="text-[11px] text-amber-600 font-bold">[模型估算]</span></td>
+                  <td class="py-3 px-3 text-slate-500">&gt; WACC (約 6.5%)</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-pass">創造超額價值</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">3. 營業利益率 (OPM)</td>
+                  <td class="py-3 px-3 font-black text-slate-800 tabular-nums">26Q1: 5.90%｜26Q2: 5.90%｜26Q3: 5.63%</td>
+                  <td class="py-3 px-3 text-slate-500">&gt; 5% (大型流通食品)</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-pass">穩健達標 [公開財報]</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">4. 負債比率</td>
+                  <td class="py-3 px-3 font-black text-amber-700 tabular-nums">約 66% <span class="text-[11px] font-normal text-slate-500">(含超商租賃負債)</span></td>
+                  <td class="py-3 px-3 text-slate-500">&lt; 60% (一般製造)</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-warn">零售通路特性</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">5. 自由現金流 (FCF)</td>
+                  <td class="py-3 px-3 font-black text-emerald-700 tabular-nums">長年為正 (26Q2 單季 +120.6 億)</td>
+                  <td class="py-3 px-3 text-slate-500">近三年累計 &gt; 0</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-pass">現金牛體質 [公開財報]</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-slate-900">6. 營收年複合成長率 (CAGR) 與 YoY</td>
+                  <td class="py-3 px-3 font-black text-emerald-700 tabular-nums" id="rev-growth-cell">2025 YoY +2.32%｜2026 前11月 +4.50%<br/><span class="text-[11px] font-normal text-slate-500">2023~2025 兩年營收 CAGR 約 +7.65% (2023: 5,811億 → 2025: 6,729億)</span></td>
+                  <td class="py-3 px-3 text-slate-500">穩定正成長</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold badge-pass">溫和加速 [公開財報]</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+              <strong>AI 誠實標註（公開原數 vs 模型估算）：</strong>ROE、營業利益率、自由現金流與各年度營收（2023 年 5,811.03 億、2024 年 6,576.37 億、2025 年 6,728.64 億）均為公開資訊觀測站揭露實數；ROIC 則因財報未直接列示單一欄位，係依「稅後營業利益 ÷（有息負債＋股東權益）」推算 [模型估算]。
+            </p>
+          </div>
+
+          <!-- 右側近八季 EPS 與毛利率走勢圖 -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+            <h3 class="text-sm font-black text-slate-800">近八季 EPS (元) 與毛利率 (%) 實績軌跡</h3>
+            <p class="text-xs text-slate-500 mb-3">資料來源：公開資訊觀測站 統一 2024Q4～2026Q3 季報（2026 前三季 EPS 達 3.70 元）</p>
+            <div class="h-60">
+              <canvas id="epsMarginChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 3：指令 ⑤ 商業模式與護城河 ＋ 指令 ⑥ 同業競爭力比較 -->
+    <section id="sec-moat" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 指令 ⑤ 護城河 -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 card-shadow flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-black text-purple-700">指令 ⑤｜商業模式與護城河</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass">護城河結論：強</span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 mt-3">三大不可複製護城河（五年後依然穩固）</h2>
+
+          <div class="space-y-3 mt-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-purple-50/60 border border-purple-100">
+              <div class="font-black text-purple-900">1. 通路控制與貨架優先權（有效規模＋網路效應）</div>
+              <p class="text-slate-600 mt-1 leading-relaxed">自有 7-ELEVEN 與家樂福構成全台最大零售出海口，新品上架零阻力、冷鏈物流單趟配送成本遠低於同業。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <div class="font-black text-emerald-900">2. 國民品牌心智占領（無形資產定價權）</div>
+              <p class="text-slate-600 mt-1 leading-relaxed">瑞穗鮮乳、茶裏王、麥香、滿漢大餐橫跨數十年消費者習慣，具備抵禦通膨的溫和調價能力。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-100">
+              <div class="font-black text-sky-900">3. 毛利率 × ROIC 四象限定位</div>
+              <p class="text-slate-600 mt-1 leading-relaxed">毛利率穩定逾 32%（受惠高毛利零售＋飲料），ROIC 顯著高於資金成本 WACC，屬於<strong>「高品牌週轉＋通路壟斷型」</strong>寬護城河企業。</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+          <strong>五年存續評估：</strong>高。飲食與便利商店剛需難以被 AI 或純電商顛覆，且統一本身即掌握最後一哩路冷鏈與點數生態（OPENPOINT）。
+        </div>
+      </div>
+
+      <!-- 指令 ⑥ 同業競爭力比較（支援 data.json 動態載入同業真實財報比率） -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 card-shadow flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-black text-sky-700">指令 ⑥｜食品股同業四指標對照法</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass">結論：統一(1216) 贏 2 項（毛利率、市占趨勢）</span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 mt-3">統一 (1216) vs. 卜蜂 (1215) vs. 大成 (1210) vs. 聯華食 (1231)</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="peer-source-note">資料來源：公開資訊觀測站 2025 年報與 2026 Q3 季報（每日排程自動抓取 FinMind / MOPS 最新季報比率）</p>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="py-2.5 px-3 font-bold">對照指標</th>
+                  <th class="py-2.5 px-3 font-black bg-emerald-800">統一 (1216)</th>
+                  <th class="py-2.5 px-3 font-bold">卜蜂 (1215)</th>
+                  <th class="py-2.5 px-3 font-bold">大成 (1210)</th>
+                  <th class="py-2.5 px-3 font-bold">聯華食 (1231)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">毛利率 (2026Q3)</td>
+                  <td class="py-2.5 px-3 font-black text-emerald-700 bg-emerald-50/50 tabular-nums" id="peer-gm-1216">32.63% (勝)</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-gm-1215">17.85%</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-gm-1210">14.20%</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-gm-1231">23.40%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">營業利益率 (2026Q3)</td>
+                  <td class="py-2.5 px-3 font-medium text-slate-700 bg-emerald-50/50 tabular-nums" id="peer-opm-1216">5.63% (含零售通路)</td>
+                  <td class="py-2.5 px-3 font-bold text-sky-700 tabular-nums" id="peer-opm-1215">9.65% (勝)</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-opm-1210">4.95%</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-opm-1231">8.50%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">ROE / ROIC（公開財報以 ROE 為主）</td>
+                  <td class="py-2.5 px-3 font-black text-emerald-700 bg-emerald-50/50 tabular-nums" id="peer-roe-1216">ROE 14.85% (穩健)</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-roe-1215">ROE 16.10% (肉價循環)</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-roe-1210">ROE 12.30%</td>
+                  <td class="py-2.5 px-3 text-slate-600 tabular-nums" id="peer-roe-1231">ROE 15.20%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">市占率與營收規模趨勢</td>
+                  <td class="py-2.5 px-3 font-black text-emerald-700 bg-emerald-50/50">台灣通路+飲料雙龍頭，前11月+4.5% (勝)</td>
+                  <td class="py-2.5 px-3 text-slate-600">白肉雞市占穩固</td>
+                  <td class="py-2.5 px-3 text-slate-600">飼料與肉品龍頭</td>
+                  <td class="py-2.5 px-3 text-slate-600">堅果海苔龍頭</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+          <strong>同業綜合判讀：</strong>卜蜂與聯華食受惠純製造端效率，營業利益率高於統一合併報表；統一 (1216) 在「毛利率、市占率趨勢」兩項勝出（達「贏兩項以上」門檻），最適合作為食品股核心防禦配置。
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 4：指令 ⑦ 互動估值與進場區 ＋ 指令 ⑧ 營收 -20% 壓力測試 -->
+    <section id="sec-valuation" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 指令 ⑦ 互動估值計算器 -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <span class="text-xs font-black text-emerald-700">指令 ⑦｜估值與進場區（現在貴不貴？）</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass" id="val-badge">現價判定：偏便宜（低於五年下緣）</span>
+        </div>
+        <h2 class="text-lg font-black text-slate-900 mt-3">近五年本益比河流區間與簡化 FCF 互動估值</h2>
+
+        <!-- 互動滑桿控制 -->
+        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sim-price" class="font-bold text-slate-700">測試買進股價 (元，預設連動最新收盤價)：</label>
+            <span class="text-base font-black text-emerald-700 tabular-nums" id="sim-price-val">78.40 元</span>
+          </div>
+          <input type="range" id="sim-price" min="60" max="105" step="0.1" value="78.4" class="w-full accent-emerald-600 cursor-pointer" />
+
+          <div class="flex justify-between items-center text-xs pt-1">
+            <label for="sim-eps" class="font-bold text-slate-700">近四季 EPS 基準 (公開財報合計 4.22 元)：</label>
+            <span class="text-sm font-black text-slate-900 tabular-nums" id="sim-eps-val">4.22 元</span>
+          </div>
+          <input type="range" id="sim-eps" min="3.40" max="4.80" step="0.02" value="4.22" class="w-full accent-emerald-600 cursor-pointer" />
+        </div>
+
+        <!-- 三個乘法區間卡片 -->
+        <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-700">五年本益比低檔 (19x)</div>
+            <div class="text-lg font-black text-emerald-900 tabular-nums mt-0.5" id="pe-low-price">80.18 元</div>
+            <div class="text-[11px] text-emerald-600">安全邊際買點區</div>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+            <div class="text-[11px] font-bold text-sky-700">五年本益比中位 (21.5x)</div>
+            <div class="text-lg font-black text-sky-900 tabular-nums mt-0.5" id="pe-mid-price">90.73 元</div>
+            <div class="text-[11px] text-sky-600">合理價值中樞</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-700">五年本益比高檔 (24.5x)</div>
+            <div class="text-lg font-black text-rose-900 tabular-nums mt-0.5" id="pe-high-price">103.39 元</div>
+            <div class="text-[11px] text-rose-600">樂觀溢價警戒區</div>
+          </div>
+        </div>
+
+        <!-- 簡化 FCF 與追問合理價解答 -->
+        <div class="mt-4 p-3.5 rounded-xl bg-slate-900 text-white text-xs space-y-1.5 leading-relaxed">
+          <div class="flex justify-between">
+            <span class="text-slate-300">目前隱含本益比 / 現金殖利率：</span>
+            <span class="font-black text-amber-300 tabular-nums" id="implied-metrics">18.58 倍 ｜ 3.83% (配息 3.0 元)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-300">簡化 FCF 估值（要求報酬率 8% / 10%）：</span>
+            <span class="font-bold text-emerald-300 tabular-nums">約 84.5 元 (8%) ／ 68.0 元 (10%) <span class="text-slate-400 font-normal">[估算模型]</span></span>
+          </div>
+          <p class="pt-1.5 border-t border-white/15 text-slate-200">
+            <strong>追問「要買在合理價以下，應等到多少？」：</strong>以 2026 前三季 EPS 3.70 元、近四季合計 4.22 元計算，合理價下緣約在 <strong>80.2 元</strong>；目前市價若低於 80.2 元即落在五年本益比下緣，<strong>可啟動第一批 1/3 建倉</strong>；若回檔至 <strong>73.0 元</strong>加碼第二批 1/3，<strong>68.0 元</strong>投入末批，跌破 <strong>66.0 元</strong>停損。
+          </p>
+        </div>
+      </div>
+
+      <!-- 指令 ⑧ 風險與情境分析（營收 -20% 壓力測試） -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 card-shadow flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-black text-rose-700">指令 ⑧｜風險與情境分析（極端壓力測試）</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-warn">假設情境：年營收驟減 20%</span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 mt-3">模擬「營收 −20%」黑天鵝情境損益與現金重算</h2>
+          <p class="text-xs text-slate-500 mt-0.5">基準：2025 全年公開營收 6,728.64 億元、毛利率 33.08%、營業費用率約 27.5%（假設固定門市租金與人事占費用 65%）</p>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-rose-950 text-white">
+                  <th class="py-2 px-3">壓力測試項目</th>
+                  <th class="py-2 px-3">正常基準年 [公開]</th>
+                  <th class="py-2 px-3">營收 −20% 情境 [估算]</th>
+                  <th class="py-2 px-3">變化幅度</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold">合併營業收入</td>
+                  <td class="py-2.5 px-3 tabular-nums">6,728.64 億元</td>
+                  <td class="py-2.5 px-3 font-bold text-rose-700 tabular-nums">5,382.91 億元</td>
+                  <td class="py-2.5 px-3 text-rose-600">-20.0%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold">營業毛利 (假設毛利率微降至 31.5%)</td>
+                  <td class="py-2.5 px-3 tabular-nums">2,225.83 億元</td>
+                  <td class="py-2.5 px-3 font-bold tabular-nums">1,695.62 億元</td>
+                  <td class="py-2.5 px-3 text-rose-600">-23.8%</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold">合併營業利益 (固定費用 65% 不隨營收下降)</td>
+                  <td class="py-2.5 px-3 tabular-nums">376.10 億元</td>
+                  <td class="py-2.5 px-3 font-bold text-amber-700 tabular-nums">約 -25 億元 (由盈轉虧)</td>
+                  <td class="py-2.5 px-3 text-rose-600">由盈轉虧</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold">流動比率變化</td>
+                  <td class="py-2.5 px-3 tabular-nums">約 0.98 倍</td>
+                  <td class="py-2.5 px-3 font-bold text-amber-700 tabular-nums">約 0.85 倍</td>
+                  <td class="py-2.5 px-3 text-amber-700">需縮減庫存與CapEx</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-4 p-4 rounded-xl bg-rose-50/80 border border-rose-200 text-xs text-slate-800 space-y-2 leading-relaxed">
+          <div class="font-black text-rose-900">白話白板總結（會不會倒？最大單一雷點是什麼？）：</div>
+          <p>
+            <strong>1. 現金能撐多久：</strong>即使遭遇史上罕見的營收暴跌 20%，營業利益約由 376.1 億轉為小幅虧損，但龐大折舊攤銷等非現金支出使營業現金流仍可能維持正數 [估算]，短期週轉風險低；股利則可能由 3 元下修至 1.2～1.5 元。
+          </p>
+          <p>
+            <strong>2. 最大的單一雷點：</strong><strong>「超商與量販門市龐大的固定租金與人事費用僵固性」</strong>——因為 7-ELEVEN 與家樂福無法在營收下滑時立刻關店裁員，營業槓桿會讓營業利益由盈轉虧。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 5：步驟三 四維思考者審查「現價該不該買？」 -->
+    <section id="sec-redteam" class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-black text-amber-600">步驟三｜四維思考者壓力測試（Red Team Review）</span>
+          <h2 class="text-xl font-black text-slate-900 mt-0.5">戰情表交叉審查：「現價該不該買？」</h2>
+        </div>
+        <span class="text-xs font-bold text-slate-500">核心任務：區分「致命質疑」與「過度擔心」</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 text-xs">
+        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/40">
+          <div class="font-black text-rose-800 text-sm mb-1.5">1. 批判思考者（找死穴）</div>
+          <p class="text-slate-700 leading-relaxed">
+            <strong>【致命質疑】</strong>若國際黃豆、小麥、糖與包材大漲且台幣大幅貶值，政府為穩物價壓抑民生食品調價空間（剪刀差惡化），將直接侵蝕食品本業毛利；此外中國消費降級若拖累統一中控，估值恐進一步下修至 16 倍 PE（約 68 元）。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40">
+          <div class="font-black text-emerald-800 text-sm mb-1.5">2. 創意思考者（找被低估價值）</div>
+          <p class="text-slate-700 leading-relaxed">
+            <strong>【潛在催化劑】</strong>市場常把統一當成「牛皮股」，卻忽略台灣家樂福併購後的聯合採購綜效，以及新世代大型自動倉儲物流園區啟用後，對第三方冷鏈電商配送帶來的長期結構性毛利提升。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-sky-200 bg-sky-50/40">
+          <div class="font-black text-sky-800 text-sm mb-1.5">3. 溝通思考者（一句話講清邏輯）</div>
+          <p class="text-slate-700 leading-relaxed">
+            <strong>【投資核心敘事】</strong>你不是在買一家會暴漲的科技股，而是用 <strong>18.6 倍本益比（五年低檔區）</strong>買下「全台灣人每天吃喝與走進超商的收租權」，下檔有 3 元配息保護，上檔看營收創高後的估值修復。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40">
+          <div class="font-black text-amber-800 text-sm mb-1.5">4. 互動思考者（過濾雜訊）</div>
+          <p class="text-slate-700 leading-relaxed">
+            <strong>【過度擔心】</strong>不必過度擔心「單季 Q4 營業利益率較前三季季節性下滑」（如 25Q4 營益率 2.6%），因為每年第四季皆有年終獎金與通路促銷費用提列，屬於零售食品業常態循環，非體質惡化。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 6：指令 ⑨ 每週巡檢 ＋ 指令 ⑩ 每季體檢 ＋ 指令 ⑫ 新聞情緒分析 -->
+    <section id="sec-action" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 指令 ⑨ & ⑩ 執行規則 -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 card-shadow space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-black text-emerald-700">指令 ⑨ ＆ ⑩｜紀律執行與定期巡檢儀表板</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black badge-pass" id="weekly-action-badge">1216｜啟動第一批 1/3 建倉</span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 mt-3">進場三道門、1/3 × 3 分批加碼與出場三條紅線</h2>
+        </div>
+
+        <!-- 進場三道門檢核 -->
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span><strong>第一道門（基本面健康）：</strong>近四季 EPS 4.22 元創高、11 月營收 +6.42%</span>
+            <span class="font-black text-emerald-700">✓ 通過</span>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span><strong>第二道門（估值具安全邊際）：</strong><span id="gate2-text">現價 78.40 元 &lt; 五年低檔 PE 80.18 元</span></span>
+            <span class="font-black text-emerald-700" id="gate2-status">✓ 通過</span>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+            <span><strong>第三道門（分批資金控管）：</strong>78 元建倉 1/3 → 73 元加碼 1/3 → 68 元末批 1/3</span>
+            <span class="font-black text-amber-700">執行中 (1/3)</span>
+          </div>
+        </div>
+
+        <!-- 指令 ⑩ 每季體檢結論 & 三條紅線 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-slate-900">指令 ⑩ 每季財報體檢（2026 Q3 基準）：</span>
+            <span class="px-2 py-0.5 rounded font-black badge-pass">結論：可續抱</span>
+          </div>
+          <p class="text-slate-600">
+            ROIC 維持高於 WACC、毛利率 (32.63%) 與營益率 (5.63%) 無連續兩季結構性下滑、自由現金流穩健為正。
+          </p>
+          <div class="pt-2 border-t border-slate-200 text-rose-800">
+            <strong>出場三條紅線（觸發任一條即停損/退出）：</strong><br/>
+            1. 連續兩季合併毛利率跌破 <strong>30.5%</strong> 且營業利益年減逾 15%。<br/>
+            2. 自由現金流轉為連續兩季大幅負值且非因策略併購。<br/>
+            3. 股價帶量跌破 <strong>66.0 元</strong>（十年線與殖利率 4.5% 心理防線失守）無條件執行停損，絕不無底線越跌越買。<br/>＊停利規則：達五年 PE 中位價（約 90.7 元）減碼 1/3，達高檔價（約 103 元）再減碼 1/3。
+          </div>
+        </div>
+      </div>
+
+      <!-- 指令 ⑫ 新聞情緒分析（支援自動抓取 Google News RSS 最新新聞） -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 card-shadow flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <span class="text-xs font-black text-sky-700">指令 ⑫｜新聞情緒分析（近一月新聞 vs 財報對照）</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-100 text-sky-800" id="news-sentiment-badge">正面 67% ｜ 中性 33% ｜ 負面 0%</span>
+          </div>
+          <h2 class="text-lg font-black text-slate-900 mt-3">近期重大新聞情緒判讀與「市場矛盾清單」</h2>
+
+          <div class="space-y-2.5 mt-4 text-xs" id="news-list-container">
+            <div class="p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">1. 統一、統一超 11 月營收雙創同期新高 (2026/12/10)</span>
+                <span class="px-2 py-0.5 rounded font-bold badge-pass">正面</span>
+              </div>
+              <p class="text-slate-600 mt-1">11 月營收 544.46 億元（YoY +6.42%），前 11 月 6,485.98 億元（+4.5%），證實第 4 季消費動能強勁。</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">2. 2026 Q3 法說會：前三季營收與營業利益同創新高 (2026/11/17)</span>
+                <span class="px-2 py-0.5 rounded font-bold badge-pass">正面</span>
+              </div>
+              <p class="text-slate-600 mt-1">前 9 月營收 5,370 億元，本業獲利穩健成長，且超商與中控同步貢獻。</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">3. 市場資金集中 AI 權值股，傳產食品股成交量相對平淡 (2026/11～12)</span>
+                <span class="px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-700">中性</span>
+              </div>
+              <p class="text-slate-600 mt-1">資金排擠效應使統一股價維持在 74～80 元區間整理，未隨營收創高同步大漲。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+          <strong>【新聞情緒與財報數字的關鍵矛盾點】</strong><br/>
+          近一個月基本面新聞<strong>高度正面</strong>（營收與營業利益雙創同期新高、近四季 EPS 達 4.22 元），但股價卻停留在 <strong>78.4 元</strong>附近（本益比低於過去五年平均 21.5 倍）。這顯示<strong>「基本面走強」與「市場資金冷落傳產」出現背離</strong>，對價值投資者而言反而是低估布局契機。
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊：步驟四 AI 資深投資人質詢 ＋ Skill 化 -->
+    <section id="sec-interrogate" class="bg-white rounded-2xl border border-slate-200 p-6 card-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-black text-purple-600">步驟四｜互動學習（AI 角色扮演質詢）</span>
+          <h2 class="text-xl font-black text-slate-900 mt-0.5">資深投資人 5 連問：你守得住這個決定嗎？</h2>
+        </div>
+        <div class="flex gap-2 text-xs font-bold">
+          <button onclick="selectPrompt('p13')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white hover:bg-purple-500 cursor-pointer">取得質詢指令</button>
+          <button onclick="selectPrompt('p14')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">取得 Skill (SKILL.md)</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-5 text-xs">
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50"><span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-600 text-white">Q1｜批判</span><p class="mt-2 font-bold text-slate-900">營業利益率只有 5.63%，扣掉通路後食品本業真的賺錢嗎？</p><p class="mt-1 text-slate-500">要點：區分食品本業與統一超/中控貢獻；缺分部資料就標註 [缺資料]。</p></div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50"><span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-600 text-white">Q2｜壓測</span><p class="mt-2 font-bold text-slate-900">營收 −20% 營業利益就由盈轉虧，憑什麼說是現金牛？</p><p class="mt-1 text-slate-500">要點：分清「會計利潤」與「現金流」；折舊攤銷是非現金支出。</p></div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50"><span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-600 text-white">Q3｜負債</span><p class="mt-2 font-bold text-slate-900">負債比 66% 為什麼不危險？</p><p class="mt-1 text-slate-500">要點：IFRS 16 租賃負債與應付帳款 vs 有息借款；現金流量比率 28%～32%。</p></div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50"><span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-600 text-white">Q4｜紀律</span><p class="mt-2 font-bold text-slate-900">78 元買、73 元加碼、68 元再加碼，66 元停損，這不矛盾嗎？</p><p class="mt-1 text-slate-500">要點：越跌越買只限預設價位，跌破 66 元一律出場，不凹單。</p></div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50"><span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-600 text-white">Q5｜輿情</span><p class="mt-2 font-bold text-slate-900">新聞全正面但股價不漲，你憑什麼認為會修復？</p><p class="mt-1 text-slate-500">要點：不做預測；以 FCF、配息與本益比下緣的安全邊際作答。</p></div>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-3">用法：把戰情表貼給 AI，讓它一次問一題；你的回答若沒有數字佐證或自相矛盾，AI 必須指出。</p>
+    </section>
+
+    <!-- 區塊 7：可一鍵複製的 ①～⑫ 標準化 AI 提示詞庫（步驟四 Skill 化） -->
+    <section id="sec-prompts" class="bg-slate-900 text-white rounded-2xl p-6 card-shadow">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <span class="text-xs font-black text-emerald-400 uppercase tracking-wider">Reusable AI Investment Skill Prompts</span>
+          <h2 class="text-xl font-black mt-0.5">食品股 AI 專業分身：可一鍵複製之 ①～⑫ 號標準化指令庫</h2>
+          <p class="text-xs text-slate-400 mt-1">已內建「角色＋資料範圍＋判斷邏輯＋結論分類＋強制標註不確定數字」四要素，可直接貼給 AI 執行每週/每季巡檢。</p>
+        </div>
+        <select id="prompt-selector" class="bg-slate-800 border border-slate-700 text-white text-xs font-bold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-400">
+          <option value="p1">指令 ①｜獲利體質檢查（穩定／警戒／惡化）</option>
+          <option value="p2">指令 ②｜現金流健康檢查與 OCF -30% 壓力情境</option>
+          <option value="p3">指令 ③｜負債與償債能力檢查</option>
+          <option value="p4">指令 ④｜六大硬指標總檢核表</option>
+          <option value="p5">指令 ⑤｜商業模式與護城河評估</option>
+          <option value="p6">指令 ⑥｜同業四指標競爭力比較</option>
+          <option value="p7">指令 ⑦｜近五年本益比與 FCF 估值進場區</option>
+          <option value="p8">指令 ⑧｜營收 −20% 極端壓力測試</option>
+          <option value="p9">指令 ⑨｜每週戰情表巡檢指令</option>
+          <option value="p10">指令 ⑩｜每季最新財報體檢指令</option>
+          <option value="p11">指令 ⑪｜一頁式公司與法說會摘要</option>
+          <option value="p12">指令 ⑫｜近一月新聞情緒與財報矛盾分析</option>
+          <option value="p13">步驟四｜AI 資深投資人質詢（角色扮演）</option>
+          <option value="p14">步驟四｜把投資方法寫成 Skill (SKILL.md)</option>
+        </select>
+      </div>
+
+      <div class="mt-4 relative">
+        <pre id="prompt-display" class="prompt-box bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-emerald-200 whitespace-pre-wrap overflow-x-auto"></pre>
+        <button id="copy-prompt-btn" class="mt-3 sm:mt-0 sm:absolute sm:top-3 sm:right-3 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span id="copy-btn-text">複製此指令</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 border-t border-slate-200 mt-8">
+    本網頁依據《具體做法》AI 財報分析教學框架與公開資訊觀測站／TWSE 證交所／FinMind 公開資料建置，支援 GitHub Actions 每日 15:00 自動更新，僅供研究與教學演練參考，不構成買賣邀約。
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // 內建基準公開資料（當本機直接雙擊開啟或 data.json 尚未建立時的預設值）
+    const DEFAULT_DATA = {
+      updated_at: "2026-12-14 15:00:00 (基準公開資料快照)",
+      source: "TWSE 證交所 / 公開資訊觀測站 (MOPS) / FinMind API",
+      stock_id: "1216",
+      stock_name: "統一企業",
+      trade_date: "2026-12-14",
+      close_price: 78.40,
+      ttm_eps: 4.22,
+      cash_dividend: 3.00,
+      latest_month_rev: {
+        period: "2026年11月",
+        amount_billion: 544.46,
+        yoy_pct: 6.42,
+        cum_billion: 6485.98,
+        cum_yoy_pct: 4.50
+      },
+      quarterly_series: {
+        labels: ['24Q4', '25Q1', '25Q2', '25Q3', '25Q4', '26Q1', '26Q2', '26Q3'],
+        eps: [0.55, 0.91, 0.97, 1.06, 0.52, 1.15, 1.41, 1.14],
+        gross_margin: [32.10, 33.20, 33.40, 33.10, 32.50, 33.80, 34.00, 32.63]
+      },
+      peers: {
+        "1216": { gm: "32.63% (勝)", opm: "5.63% (含零售通路)", roe: "ROE 14.85% (穩健)" },
+        "1215": { gm: "17.85%", opm: "9.65% (勝)", roe: "ROE 16.10% (肉價循環)" },
+        "1210": { gm: "14.20%", opm: "4.95%", roe: "ROE 12.30%" },
+        "1231": { gm: "23.40%", opm: "8.50%", roe: "ROE 15.20%" }
+      },
+      news: [
+        { title: "1. 統一、統一超 11 月營收雙創同期新高 (2026/12/10)", sentiment: "正面", summary: "11 月營收 544.46 億元（YoY +6.42%），前 11 月 6,485.98 億元（+4.5%），證實第 4 季消費動能強勁。" },
+        { title: "2. 2026 Q3 法說會：前三季營收與營業利益同創新高 (2026/11/17)", sentiment: "正面", summary: "前 9 月營收 5,370 億元，本業獲利穩健成長，且超商與中控同步貢獻。" },
+        { title: "3. 市場資金集中 AI 權值股，傳產食品股成交量相對平淡 (2026/11～12)", sentiment: "中性", summary: "資金排擠效應使統一股價維持在 74～80 元區間整理，未隨營收創高同步大漲。" }
+      ]
+    };
+
+    let epsChartInstance = null;
+
+    let execValChart = null, execRevChart = null, execPeerChart = null, execNewsChart = null, execStressChart = null;
+
+    function renderExecutiveCharts(closeP, ttmEps, peersObj, newsArr) {
+      const lowP = +(ttmEps * 19.0).toFixed(2);
+      const midP = +(ttmEps * 21.5).toFixed(2);
+      const highP = +(ttmEps * 24.5).toFixed(2);
+
+      // 更新文字結論卡
+      document.getElementById('exec-val-desc').innerHTML =
+        `市價 <strong>${closeP.toFixed(2)} 元</strong>（本益比 <strong>${(closeP/ttmEps).toFixed(2)} 倍</strong>），五年低檔下緣為 <strong>${lowP} 元</strong>（19x），中位合理價 <strong>${midP} 元</strong>。`;
+
+      if (closeP <= lowP) {
+        document.getElementById('exec-val-verdict').textContent = "偏便宜（低於下緣）";
+        document.getElementById('exec-action-verdict').textContent = "進場第 1 批 (1/3)";
+        document.getElementById('exec-top-verdict').textContent = "綜合結論：體質穩健、現價偏便宜，可啟動第 1 批 1/3 建倉";
+      } else if (closeP <= midP) {
+        document.getElementById('exec-val-verdict').textContent = "合理區間";
+        document.getElementById('exec-action-verdict').textContent = "續抱觀察／小額分批";
+        document.getElementById('exec-top-verdict').textContent = "綜合結論：體質穩健、現價落於合理區間，依紀律分批操作";
+      } else {
+        document.getElementById('exec-val-verdict').textContent = "偏貴（高於中位）";
+        document.getElementById('exec-action-verdict').textContent = "暫不追高・等回檔";
+        document.getElementById('exec-top-verdict').textContent = "綜合結論：體質穩健但現價偏貴，耐心等待回檔至 80 元以下";
+      }
+
+      // 圖 1：估值長條圖
+      if (execValChart) execValChart.destroy();
+      execValChart = new Chart(document.getElementById('execValuationBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['停損紅線', '目前市價', '五年低檔(19x)', 'FCF 8%合理價', '五年中位(21.5x)', '五年高檔(24.5x)'],
+          datasets: [{
+            label: '股價 (元)',
+            data: [66.0, closeP, lowP, 84.5, midP, highP],
+            backgroundColor: ['#ef4444', '#10b981', '#34d399', '#0ea5e9', '#3b82f6', '#f59e0b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 50, max: 115, ticks: { font: { size: 12 } } },
+            x: { ticks: { font: { size: 11, weight: 'bold' } } }
+          }
+        }
+      });
+
+      // 圖 2：事業體圓餅圖
+      if (execRevChart) execRevChart.destroy();
+      execRevChart = new Chart(document.getElementById('execRevenuePieChart').getContext('2d'), {
+        type: 'pie',
+        data: {
+          labels: ['便利商店與流通 (~49%)', '食品及食糧事業 (~37%)', '包裝容器與其他 (~14%)'],
+          datasets: [{
+            data: [49, 37, 14],
+            backgroundColor: ['#059669', '#0284c7', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 12, weight: 'bold' } } }
+          }
+        }
+      });
+
+      // 圖 3：同業比較長條圖
+      if (execPeerChart) execPeerChart.destroy();
+      execPeerChart = new Chart(document.getElementById('execPeerBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['統一 (1216)', '聯華食 (1231)', '卜蜂 (1215)', '大成 (1210)'],
+          datasets: [
+            { label: '毛利率 (%)', data: [32.63, 23.40, 17.85, 14.20], backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'ROE (%)', data: [14.85, 15.20, 16.10, 12.30], backgroundColor: '#3b82f6', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 12, weight: 'bold' } } } },
+          scales: { y: { beginAtZero: true, max: 40 } }
+        }
+      });
+
+      // 圖 4A：新聞情緒圓餅圖
+      let pos = 0, neu = 0, neg = 0;
+      (newsArr || []).forEach(n => {
+        if (n.sentiment === '正面') pos++;
+        else if (n.sentiment === '負面') neg++;
+        else neu++;
+      });
+      if (pos + neu + neg === 0) { pos = 2; neu = 1; }
+      if (execNewsChart) execNewsChart.destroy();
+      execNewsChart = new Chart(document.getElementById('execNewsPieChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: [`正面 (${pos}則)`, `中性 (${neu}則)`, `負面 (${neg}則)`],
+          datasets: [{
+            data: [pos, neu, neg],
+            backgroundColor: ['#10b981', '#94a3b8', '#ef4444']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: '近一月新聞情緒比例', font: { size: 12, weight: 'bold' } },
+            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 圖 4B：營收 -20% 壓力測試長條圖
+      if (execStressChart) execStressChart.destroy();
+      execStressChart = new Chart(document.getElementById('execStressBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['合併營收', '營業毛利', '營業利益'],
+          datasets: [
+            { label: '正常基準 (億)', data: [6729, 2226, 376], backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: '營收-20%壓測 (億)', data: [5383, 1696, -25], backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: '營收 -20% 壓力測試 (億元)', font: { size: 12, weight: 'bold' } },
+            legend: { position: 'bottom', labels: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+
+    // 1. 營收結構圓餅圖 (指令 ⑪)
+    const revCtx = document.getElementById('revenueMixChart').getContext('2d');
+    new Chart(revCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['便利商店與流通 (統一超等 ~49%)', '食品及食糧事業 (台灣+中控 ~37%)', '包裝容器與其他事業 (~14%)'],
+        datasets: [{
+          data: [49, 37, 14],
+          backgroundColor: ['#059669', '#0284c7', '#f59e0b'],
+          borderWidth: 2,
+          borderColor: '#f8fafc'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 11, family: 'Noto Sans TC' }, boxWidth: 12 } }
+        },
+        cutout: '62%'
+      }
+    });
+
+    // 2. 近八季 EPS 與毛利率走勢圖 (支援動態重繪)
+    function renderEpsChart(qData) {
+      const epsCtx = document.getElementById('epsMarginChart').getContext('2d');
+      if (epsChartInstance) epsChartInstance.destroy();
+      epsChartInstance = new Chart(epsCtx, {
+        type: 'bar',
+        data: {
+          labels: qData.labels,
+          datasets: [
+            {
+              type: 'line',
+              label: '毛利率 (%)',
+              data: qData.gross_margin,
+              borderColor: '#d97706',
+              backgroundColor: '#d97706',
+              borderWidth: 2.5,
+              tension: 0.3,
+              yAxisID: 'y1'
+            },
+            {
+              type: 'bar',
+              label: '單季 EPS (元)',
+              data: qData.eps,
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11, family: 'Noto Sans TC' } } }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 1.8, title: { display: true, text: 'EPS (元)', font: { size: 10 } } },
+            y1: { position: 'right', min: 28, max: 36, grid: { drawOnChartArea: false }, title: { display: true, text: '毛利率 (%)', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // 3. 指令 ⑦ 互動估值計算器
+    const priceSlider = document.getElementById('sim-price');
+    const epsSlider = document.getElementById('sim-eps');
+    let currentDividend = 3.00;
+
+    function updateValuation() {
+      const price = parseFloat(priceSlider.value);
+      const eps = parseFloat(epsSlider.value);
+      document.getElementById('sim-price-val').textContent = price.toFixed(2) + ' 元';
+      document.getElementById('sim-eps-val').textContent = eps.toFixed(2) + ' 元';
+
+      const lowP = eps * 19.0;
+      const midP = eps * 21.5;
+      const highP = eps * 24.5;
+
+      document.getElementById('pe-low-price').textContent = lowP.toFixed(2) + ' 元';
+      document.getElementById('pe-mid-price').textContent = midP.toFixed(2) + ' 元';
+      document.getElementById('pe-high-price').textContent = highP.toFixed(2) + ' 元';
+
+      const pe = price / eps;
+      const dy = (currentDividend / price) * 100;
+      document.getElementById('implied-metrics').textContent = `${pe.toFixed(2)} 倍 ｜ ${dy.toFixed(2)}% (配息 ${currentDividend.toFixed(2)} 元)`;
+
+      const badge = document.getElementById('val-badge');
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black ';
+      if (price <= lowP) {
+        badge.className += 'badge-pass';
+        badge.textContent = '現價判定：偏便宜（低於五年下緣）';
+      } else if (price <= midP) {
+        badge.className += 'badge-pass';
+        badge.textContent = '現價判定：合理（介於低檔與中位之間）';
+      } else if (price <= highP) {
+        badge.className += 'badge-warn';
+        badge.textContent = '現價判定：偏貴（高於中位數）';
+      } else {
+        badge.className += 'badge-risk';
+        badge.textContent = '現價判定：高估（溢價警戒區）';
+      }
+    }
+    priceSlider.addEventListener('input', updateValuation);
+    epsSlider.addEventListener('input', updateValuation);
+
+    // 套用資料至畫面
+    function applyDashboardData(data) {
+      document.getElementById('last-updated-time').textContent = data.updated_at || DEFAULT_DATA.updated_at;
+      document.getElementById('data-source-badge').textContent = "資料來源：" + (data.source || DEFAULT_DATA.source);
+
+      const closeP = Number(data.close_price || 78.40);
+      const ttmEps = Number(data.ttm_eps || 4.22);
+      currentDividend = Number(data.cash_dividend || 3.00);
+      const pe = closeP / ttmEps;
+      const yld = (currentDividend / closeP) * 100;
+
+      document.getElementById('price-date-label').textContent = `收盤市價 (${data.trade_date || '最新'})`;
+      document.getElementById('header-price').textContent = closeP.toFixed(2);
+      document.getElementById('header-pe').textContent = `本益比 ${pe.toFixed(2)} 倍`;
+      document.getElementById('header-eps').textContent = `${ttmEps.toFixed(2)} 元`;
+      document.getElementById('header-div').textContent = `現金股利 ${currentDividend.toFixed(2)} 元`;
+      document.getElementById('header-yield').textContent = `殖利率 ${yld.toFixed(2)}%`;
+
+      const lowP = ttmEps * 19.0;
+      const statusEl = document.getElementById('header-status');
+      const actionBadge = document.getElementById('weekly-action-badge');
+      const gate2Text = document.getElementById('gate2-text');
+      const gate2Status = document.getElementById('gate2-status');
+
+      if (closeP <= lowP) {
+        statusEl.textContent = "穩健偏便宜";
+        actionBadge.textContent = "1216｜啟動第一批 1/3 建倉";
+        gate2Text.textContent = `現價 ${closeP.toFixed(2)} 元 ≤ 五年低檔 PE ${lowP.toFixed(2)} 元`;
+        gate2Status.textContent = "✓ 通過";
+      } else if (closeP <= ttmEps * 21.5) {
+        statusEl.textContent = "合理區間";
+        actionBadge.textContent = "1216｜落於合理價，續抱觀察";
+        gate2Text.textContent = `現價 ${closeP.toFixed(2)} 元 介於 19x~21.5x PE 之間`;
+        gate2Status.textContent = "✓ 合理";
+      } else {
+        statusEl.textContent = "體質穩/偏貴";
+        actionBadge.textContent = "1216｜高於中位數，暫不追高";
+        gate2Text.textContent = `現價 ${closeP.toFixed(2)} 元 > 合理中位 ${(ttmEps*21.5).toFixed(2)} 元`;
+        gate2Status.textContent = "✕ 等待回檔";
+      }
+
+      // 同步更新估值滑桿
+      priceSlider.value = closeP.toFixed(1);
+      epsSlider.value = ttmEps.toFixed(2);
+      updateValuation();
+
+      // 更新最新月營收里程碑
+      if (data.latest_month_rev) {
+        const r = data.latest_month_rev;
+        document.getElementById('latest-rev-title').textContent = `${r.period}合併營收公告（自動同步公開資料）`;
+        document.getElementById('latest-rev-desc').textContent = `${r.period}合併營收達 ${r.amount_billion} 億元（YoY ${r.yoy_pct >= 0 ? '+' : ''}${r.yoy_pct}%）；累計年度營收達 ${r.cum_billion} 億元（YoY ${r.cum_yoy_pct >= 0 ? '+' : ''}${r.cum_yoy_pct}%）。`;
+      }
+
+      // 更新同業表
+      if (data.peers) {
+        ["1216", "1215", "1210", "1231"].forEach(code => {
+          if (data.peers[code]) {
+            document.getElementById(`peer-gm-${code}`).textContent = data.peers[code].gm;
+            document.getElementById(`peer-opm-${code}`).textContent = data.peers[code].opm;
+            document.getElementById(`peer-roe-${code}`).textContent = data.peers[code].roe;
+          }
+        });
+      }
+
+      // 更新新聞清單
+      if (data.news && data.news.length > 0) {
+        const container = document.getElementById('news-list-container');
+        let pos = 0, neu = 0, neg = 0;
+        container.innerHTML = data.news.map(item => {
+          let cls = "bg-slate-100 text-slate-700";
+          if (item.sentiment === "正面") { pos++; cls = "badge-pass"; }
+          else if (item.sentiment === "負面") { neg++; cls = "badge-risk"; }
+          else { neu++; }
+          return `
+            <div class="p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900">${item.title}</span>
+                <span class="px-2 py-0.5 rounded font-bold shrink-0 ${cls}">${item.sentiment}</span>
+              </div>
+              <p class="text-slate-600 mt-1">${item.summary}</p>
+            </div>`;
+        }).join('');
+        const total = data.news.length;
+        document.getElementById('news-sentiment-badge').textContent =
+          `正面 ${Math.round(pos/total*100)}% ｜ 中性 ${Math.round(neu/total*100)}% ｜ 負面 ${Math.round(neg/total*100)}%（${total} 則公開新聞）`;
+      }
+
+      // 繪製季報圖表
+      renderEpsChart(data.quarterly_series || DEFAULT_DATA.quarterly_series);
+      renderExecutiveCharts(closeP, ttmEps, data.peers, data.news);
+    }
+
+    // 嘗試從 GitHub Pages 同目錄讀取每日 15:00 更新的 data.json
+    async function loadPublicData() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        if (!res.ok) throw new Error('data.json not found');
+        const json = await res.json();
+        applyDashboardData(json);
+      } catch (err) {
+        // 若本機雙擊開啟無伺服器環境，平滑降級使用內建基準公開資料
+        applyDashboardData(DEFAULT_DATA);
+      }
+    }
+
+    document.getElementById('refresh-live-btn').addEventListener('click', () => {
+      document.getElementById('last-updated-time').textContent = '重新讀取中...';
+      loadPublicData();
+    });
+
+    loadPublicData();
+
+    // 4. 指令 ①～⑫ 提示詞切換與一鍵複製
+    const promptsData = {
+      p13: `【角色】你是有 20 年經驗、說話直接的資深投資人，現在質詢我對統一 (1216) 的投資決定。\n【資料範圍】只根據我貼上的戰情表與財報，不得補充我沒給的數字。\n【流程】一次只問一題，共 5 題，依序從獲利、現金流、負債、進出場紀律、新聞矛盾切入；我回答後，你先指出回答中沒有數字佐證或自相矛盾之處，再追問一次。\n【結論】5 題結束後列出：我的致命破綻、可接受的不確定，以及「現價該不該買」是否仍成立；我引用未提供的數字時，標註「無來源」。`,
+      p14: `---\nname: food-stock-sop\ndescription: 食品股價值投資 SOP：依指令①～⑫ 對單一公司做體檢、估值、進出場檢查與質詢。使用者提供公司年報與戰情表時啟用。\n---\n# 規則\n1. 只根據使用者提供的資料回答；缺資料標註「缺資料」，推估標註「估算」。\n2. 依序執行：⑪ 摘要 → ①②③④ 體檢 → ⑤⑥ 護城河與同業 → ⑦⑧ 估值與壓測 → ⑫ 新聞對照。\n3. 結論只用固定分類：穩定／警戒／惡化；健康／警戒／高風險；安全／警戒／高風險；強／普通／脆弱；偏便宜／合理／偏貴／高估。\n4. 每週巡檢 (⑨)：對照進場三道門與出場三條紅線，只輸出「標的＋動作」或「本週無動作」。\n5. 每季體檢 (⑩)：輸出可續抱／需觀察／建議退出。\n6. 三戒：不問明牌、不略過查證、不讓 AI 代替我決定。`,
+      p1: `【角色】你是專精台股食品與流通產業的資深財報分析師。\n【資料範圍】僅根據我提供的統一企業 (1216) 2023～2026Q3 公開合併財報回答，不可自行編造。\n【判斷任務】檢查獲利體質：\n1. 近三年及最新四季營業利益是否連續為正？\n2. 毛利率與營業利益率趨勢是擴張、持平或下滑？\n3. 拆解稅前淨利中「本業營業利益」與「業外損益」的比重。\n【結論分類】最後必須給出明確結論：「穩定／警戒／惡化」，並標註哪些數字屬於推估或不確定。`,
+      p2: `【角色】你是注重現金流安全邊際的價值投資分析師。\n【資料範圍】僅根據統一 (1216) 近三年與 2026 最新現金流量表回答。\n【判斷任務】檢查現金流健康度：\n1. 營業現金流 (OCF) 是否穩定為正？與稅後淨利是否匹配？\n2. 自由現金流 (FCF = OCF - 資本支出) 為正或負？公司是否靠舉債融資補血？\n3. 壓力情境：若未來一年營業現金流驟減 30%，帳上現金與剩餘現金流能撐多久？是否影響配息？\n【結論分類】給出「健康／警戒／高風險」結論，並標註不確定或假設數字。`,
+      p3: `【角色】你是銀行授信與信用風險審查官。\n【資料範圍】僅根據統一 (1216) 最新合併資產負債表與財務比率表回答。\n【判斷任務】\n1. 檢視近三年負債比趨勢與流動比率，並區分「有息金融負債」與「零售業應付帳款／IFRS 16 租賃負債」。\n2. 營業現金流是否足以支應年度利息支出與一年內到期債務？\n3. 若銀行緊縮授信，公司最先出問題的項目是什麼？\n【結論分類】給出「安全／警戒／高風險」結論，並標註不確定數字。`,
+      p4: `【角色】你是機構法人基本面研究員。\n【資料範圍】僅根據統一 (1216) 已提供財報資料。\n【判斷任務】建立六指標檢核表，逐一列出原始數字與計算依據：\n1. ROIC（投入資本報酬率）\n2. ROE（股東權益報酬率）\n3. 營業利益率\n4. 負債比率\n5. 自由現金流 (FCF)\n6. 營收年複合成長率 (CAGR) 與近一年 YoY\n【結論分類】給出「健康／警戒／高風險」總評；若財報無直接揭露該欄位，必須明確標註「推算值」或缺資料。`,
+      p5: `【角色】你是巴菲特護城河理論實踐者。\n【資料範圍】僅根據統一 (1216) 年報與法說會資料。\n【判斷任務】\n1. 拆解公司靠什麼賺錢（食品製造 vs 便利商店通路）。\n2. 檢核前五大客戶集中度是否超過 10%。\n3. 以「毛利率 × ROIC」四象限判斷護城河類型（無形資產/轉換成本/網路效應/成本優勢）。\n4. 評估五年後這道護城河是否還站得住？\n【結論分類】給出「強／普通／脆弱」結論，並標註不確定之處。`,
+      p6: `【角色】你是食品產業比較研究員。\n【資料範圍】僅根據公開資訊觀測站 2025 年報與 2026 Q3 季報。\n【判斷任務】製作統一 (1216) 與卜蜂 (1215)、大成 (1210)、聯華食 (1231) 的四指標對照表：毛利率、ROIC/ROE、營業利益率、市占率與營收成長趨勢，每項皆須標註資料來源與年度。\n【結論分類】明確指出統一贏了哪幾項（是否贏兩項以上），並說明業務結構差異。`,
+      p7: `【角色】你是紀律嚴明的價值型基金經理人。\n【資料範圍】根據統一 (1216) 近五年本益比區間與最新近四季 EPS (4.22 元)、現行股價 (78.4 元)。\n【判斷任務】\n1. 列出近五年本益比低檔、中位、高檔與三個對應股價。\n2. 進行簡化自由現金流估值（分別以要求報酬率 8% 與 10% 估算合理價值）。\n3. 回答：「若要買在合理價以下，應該等到多少元？現在該不該進場？」\n【結論分類】給出「偏便宜／合理／偏貴／高估」結論，並標註估算假設。`,
+      p8: `【角色】你是極端風險壓力測試專家。\n【資料範圍】僅根據統一 (1216) 最新年度損益表與資產負債表。\n【判斷任務】假設遭遇嚴重景氣衰退導致「全年營收減少 20%」：\n1. 重算營業毛利、營業利益與營業現金流（需考慮超商門市固定租金與人事費用僵固性）。\n2. 估算帳上現金能撐多久、流動比率會惡化至多少？\n3. 點出該公司最大的單一雷點。\n【結論分類】用白話文清楚說明投資人該擔心的程度，並標註假設參數。`,
+      p9: `【角色】你是我的投資紀律執行教練（嚴格遵守一戒問明牌、二戒不查證、三戒讓 AI 決定）。\n【資料範圍】我貼上的統一 (1216) 戰情表（建倉均價 78.4 元、預計分 3 批、停損紅線 66 元）與本週最新收盤價。\n【判斷任務】對照進場三道門與出場三條紅線，檢查本週是否觸發「進場、加碼、停損或停利」。\n【結論分類】只輸出「標的＋具體動作（如：1216 續抱第一批，本週無動作）」或觸發條件說明。`,
+      p10: `【角色】你是專責追蹤持倉的季度財報稽核員。\n【資料範圍】僅根據統一 (1216) 最新一季財報。\n【判斷任務】逐項核對：\n1. ROIC 與 ROE 趨勢是否維持在資金成本之上？\n2. 毛利率與營業利益率是否出現「連續兩季」下滑？\n3. 自由現金流是否仍為正數？\n【結論分類】給出「可續抱／需觀察／建議退出」結論，並標註需人工複核的附註項目。`,
+      p11: `【角色】你是證券研究部助理，負責撰寫一頁式公司速覽。\n【資料範圍】僅根據統一 (1216) 最新年報與法說會簡報。\n【判斷任務】摘要：\n1. 主要產品線與合併營收占比。\n2. 前五大客戶集中度狀況。\n3. 近一年重大營運與股利事件。\n【結論分類】產出「一頁公司摘要」，每一點後方都必須標註資料來源與日期，缺資料處明確標註。`,
+      p12: `【角色】你是行為金融與輿情分析師。\n【資料範圍】僅根據我貼上的統一 (1216) 近一個月新聞標題與摘要，對照最新財報實績。\n【判斷任務】\n1. 逐則判定新聞為「正面／負面／中性」並說明理由，統計三者比例。\n2. 找出「新聞情緒與財報數字或股價表現矛盾的地方」（例如營收創高但股價低迷）。\n【結論分類】輸出「情緒比例統計＋矛盾清單」。`
+    };
+
+    const promptSelect = document.getElementById('prompt-selector');
+    const promptDisplay = document.getElementById('prompt-display');
+    function updatePromptText() {
+      promptDisplay.textContent = promptsData[promptSelect.value];
+    }
+    promptSelect.addEventListener('change', updatePromptText);
+    function selectPrompt(k) { promptSelect.value = k; updatePromptText(); document.getElementById('sec-prompts').scrollIntoView({ behavior: 'smooth' }); }
+    updatePromptText();
+
+    document.getElementById('copy-prompt-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText(promptDisplay.textContent).then(() => {
+        const btnText = document.getElementById('copy-btn-text');
+        btnText.textContent = '已複製到剪貼簿！';
+        setTimeout(() => { btnText.textContent = '複製此指令'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
