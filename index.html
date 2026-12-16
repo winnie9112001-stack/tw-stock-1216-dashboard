@@ -29,7 +29,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <span class="inline-flex items-center gap-1.5 font-bold text-emerald-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="sync-status-text">公開資料自動排程：每日 15:00 (UTC+8) 同步 TWSE / FinMind / MOPS</span>
+          <span id="sync-status-text">公開資料自動排程：每日 17:00 (UTC+8) 同步 TWSE / FinMind / MOPS</span>
         </span>
         <span class="text-slate-500">|</span>
         <span>資料更新時間：<strong class="text-white tabular-nums" id="last-updated-time">載入中...</strong></span>
@@ -934,7 +934,7 @@
             本網站進行分析時的五大限制
           </h3>
           <ul class="mt-3 space-y-2.5 text-xs text-slate-700 leading-relaxed">
-            <li>• <strong>公開資料時間差：</strong>財報為季頻（落後 1～2 個月公告）、月營收為月頻，每日 15:00 更新僅能反映收盤價與已公告數據，無法即時反應盤中突發利空或未公開訊息。</li>
+            <li>• <strong>公開資料時間差：</strong>財報為季頻（落後 1～2 個月公告）、月營收為月頻，每日 17:00 更新僅能反映收盤價與已公告數據，無法即時反應盤中突發利空或未公開訊息。</li>
             <li>• <strong>模型估算與假設限制：</strong>如 ROIC、營收 −20% 壓測之固定費用比例（65%）、FCF 折現率（8% / 10%）均屬合理推估假設，實際營運槓桿與資本支出可能隨景氣變動。</li>
             <li>• <strong>歷史估值區間非絕對鐵律：</strong>近五年本益比（19x～26x）反映過去市場評價，若未來產業成長放緩或資金長期偏好科技股，估值中樞可能下移（發生「價值陷阱」）。</li>
             <li>• <strong>新聞情緒的自動化盲點：</strong>RSS 關鍵字判讀僅供輔助，無法完全理解反諷、法說會弦外之音或供應鏈上下游的隱性風險。</li>
@@ -973,7 +973,7 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 border-t border-slate-200 mt-8">
-    本網頁依據《具體做法》AI 財報分析教學框架與公開資訊觀測站／TWSE 證交所／FinMind 公開資料建置，支援 GitHub Actions 每日 15:00 自動更新，僅供研究與教學演練參考，不構成買賣邀約。
+    本網頁依據《具體做法》AI 財報分析教學框架與公開資訊觀測站／TWSE 證交所／FinMind 公開資料建置，支援 GitHub Actions 每日 17:00 自動更新，僅供研究與教學演練參考，不構成買賣邀約。
   </footer>
 
   <script>
@@ -1357,7 +1357,7 @@
       renderExecutiveCharts(closeP, ttmEps, data.peers, data.news);
     }
 
-    // 嘗試從 GitHub Pages 同目錄讀取每日 15:00 更新的 data.json
+    // 嘗試從 GitHub Pages 同目錄讀取每日 17:00 更新的 data.json
     async function loadPublicData() {
       try {
         const res = await fetch('./data.json?t=' + Date.now());
