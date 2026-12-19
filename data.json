@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-18 23:31:04 (UTC+8)",
+  "updated_at": "2026-12-19 22:50:05 (UTC+8)",
   "source": "TWSE 證交所每日收盤行情 / TWSE 本益比殖利率表 / FinMind 月營收公開資料庫 / FinMind 公開財報 EPS / Google News 公開新聞 RSS",
   "stock_id": "1216",
   "stock_name": "統一企業",
-  "trade_date": "2026-12-17",
-  "close_price": 76.4,
+  "trade_date": "2026-12-18",
+  "close_price": 77.2,
   "ttm_eps": 4.22,
   "cash_dividend": 3.0,
   "latest_month_rev": {
@@ -75,9 +75,9 @@
       "summary": "公開新聞發布時間：Wed, 12 Aug 2026 12:19:18 GMT（由每日排程自動彙整公開 RSS 標題進行初步情緒分類，細節請對照 MOPS 公告）。"
     },
     {
-      "title": "2. 1216 統一 - 【營收快訊】統一(1216)公告11月營收- 股市爆料同學會 - CMoney",
-      "sentiment": "中性",
-      "summary": "公開新聞發布時間：Thu, 10 Dec 2026 06:40:50 GMT（由每日排程自動彙整公開 RSS 標題進行初步情緒分類，細節請對照 MOPS 公告）。"
+      "title": "2. 【2026/08月營收公告】統一(1216) 八月營收631.01億元，表現亮眼、呈現雙成長，創近7個月以來新高，年增3.79% - CMoney",
+      "sentiment": "正面",
+      "summary": "公開新聞發布時間：Thu, 10 Sep 2026 07:00:00 GMT（由每日排程自動彙整公開 RSS 標題進行初步情緒分類，細節請對照 MOPS 公告）。"
     },
     {
       "title": "3. 營收：統一(1216)11月營收544億4554萬元，月增率-4.64%，年增率6.42% - 富聯網",
@@ -85,7 +85,7 @@
       "summary": "公開新聞發布時間：Thu, 10 Dec 2026 06:46:00 GMT（由每日排程自動彙整公開 RSS 標題進行初步情緒分類，細節請對照 MOPS 公告）。"
     }
   ],
-  "official_pe": 18.1,
-  "official_yield": 3.93,
-  "official_pb": 3.0
+  "official_pe": 18.29,
+  "official_yield": 3.89,
+  "official_pb": 3.03
 }
