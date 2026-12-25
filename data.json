@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-25 00:01:49 (UTC+8)",
-  "source": "TWSE 證交所每日收盤行情 / TWSE 本益比殖利率表 / FinMind 月營收公開資料庫 / FinMind 公開財報 EPS",
+  "updated_at": "2026-12-26 00:10:32 (UTC+8)",
+  "source": "TWSE 證交所每日收盤行情 / TWSE 本益比殖利率表 / FinMind 月營收公開資料庫 / FinMind 公開財報 EPS / Google News 公開新聞 RSS",
   "stock_id": "1216",
   "stock_name": "統一企業",
-  "trade_date": "2026-12-23",
+  "trade_date": "2026-12-24",
   "close_price": 77.0,
   "ttm_eps": 4.22,
   "cash_dividend": 3.0,
